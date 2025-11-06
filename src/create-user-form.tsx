@@ -1,4 +1,4 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, type FormEvent, type ChangeEvent } from 'react';
 import type { CSSProperties, Dispatch, SetStateAction } from 'react';
 
 interface CreateUserFormProps {
@@ -34,7 +34,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
 
           const currentPath = window.location.pathname;
           const pathMatch = currentPath.match(/\/challenge-details\/([^\/\?]+)/);
-          if (pathMatch && pathMatch[1]) {
+          if (pathMatch?.[1]) {
             setAuthToken(pathMatch[1]);
             return;
           }
@@ -46,7 +46,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
         if (response.ok || response.redirected) {
           const url = response.url || response.headers.get('location') || '';
           const pathMatch = url.match(/\/challenge-details\/([^\/\?]+)/);
-          if (pathMatch && pathMatch[1]) {
+          if (pathMatch?.[1]) {
             setAuthToken(pathMatch[1]);
             return;
           }
@@ -54,7 +54,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
           try {
             const text = await response.text();
             const tokenMatch = text.match(/\/challenge-details\/([^\/"'\s<>]+)/);
-            if (tokenMatch && tokenMatch[1]) {
+            if (tokenMatch?.[1]) {
               setAuthToken(tokenMatch[1]);
               return;
             }
@@ -155,7 +155,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
 
       if (response.status === 422) {
         const errorData = await response.json();
-        if (errorData.errors && errorData.errors.includes('not_allowed')) {
+        if (errorData.errors?.includes('not_allowed')) {
           setApiError('Sorry, the entered password is not allowed, please try a different one.');
           setIsSubmitting(false);
           return;
@@ -184,7 +184,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
           type="text"
           style={formInput}
           value={username}
-          onChange={(e) => {
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
             setUsername(e.target.value);
             setApiError(null);
           }}
@@ -200,7 +200,7 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
           type="password"
           style={formInput}
           value={password}
-          onChange={(e) => {
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
             setPassword(e.target.value);
             setApiError(null);
           }}
@@ -210,8 +210,8 @@ function CreateUserForm({ setUserWasCreated }: CreateUserFormProps) {
 
         {showPasswordCriteria && (
           <ul style={criteriaList}>
-            {failedCriteria.map((criterion, index) => (
-              <li key={index} style={criteriaItem}>
+            {failedCriteria.map((criterion) => (
+              <li key={criterion} style={criteriaItem}>
                 {criterion}
               </li>
             ))}
